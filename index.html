@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Калькулятор</title>
+  <style>
+    :root {
+      --bg: #0e1117;
+      --card: #171c26;
+      --display: #0b0e14;
+      --text: #f4f7fb;
+      --muted: #8b95a7;
+      --key: #232a38;
+      --key-hover: #2d3648;
+      --op: #3d4f7c;
+      --op-hover: #4c6296;
+      --eq: #f0a05a;
+      --eq-text: #1a1208;
+      --danger: #c45c5c;
+      --shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      font-family: "Segoe UI", system-ui, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(900px 500px at 15% -10%, #2a3a62 0%, transparent 55%),
+        radial-gradient(700px 420px at 110% 110%, #5a3a28 0%, transparent 50%),
+        var(--bg);
+    }
+
+    .calculator {
+      width: min(380px, calc(100vw - 32px));
+      padding: 22px;
+      border-radius: 28px;
+      background: linear-gradient(180deg, #1d2431 0%, var(--card) 40%);
+      box-shadow: var(--shadow);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 16px;
+      padding: 0 4px;
+    }
+
+    h1 {
+      font-size: 1.05rem;
+      font-weight: 650;
+      letter-spacing: 0.02em;
+    }
+
+    .hint {
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    .screen {
+      background: var(--display);
+      border-radius: 18px;
+      min-height: 112px;
+      padding: 16px 18px 14px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: flex-end;
+      gap: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.04);
+    }
+
+    .expression {
+      min-height: 1.2em;
+      font-size: 0.95rem;
+      color: var(--muted);
+      word-break: break-all;
+      text-align: right;
+    }
+
+    .result {
+      font-size: 2.4rem;
+      font-weight: 560;
+      line-height: 1.1;
+      letter-spacing: -0.03em;
+      word-break: break-all;
+      text-align: right;
+    }
+
+    .result.error {
+      color: #f0a0a0;
+      font-size: 1.5rem;
+    }
+
+    .keys {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    button {
+      appearance: none;
+      border: 0;
+      border-radius: 16px;
+      height: 64px;
+      font: inherit;
+      font-size: 1.25rem;
+      font-weight: 560;
+      color: var(--text);
+      background: var(--key);
+      cursor: pointer;
+      transition: background 0.12s ease, transform 0.08s ease;
+    }
+
+    button:hover {
+      background: var(--key-hover);
+    }
+
+    button:active {
+      transform: scale(0.97);
+    }
+
+    button:focus-visible {
+      outline: 2px solid var(--eq);
+      outline-offset: 2px;
+    }
+
+    .op {
+      background: var(--op);
+    }
+
+    .op:hover {
+      background: var(--op-hover);
+    }
+
+    .clear {
+      background: #3a2a2e;
+      color: #f3c7c7;
+    }
+
+    .clear:hover {
+      background: #4a3439;
+    }
+
+    .equals {
+      background: var(--eq);
+      color: var(--eq-text);
+      grid-column: span 2;
+    }
+
+    .equals:hover {
+      background: #f6b276;
+    }
+
+    @media (max-width: 420px) {
+      button {
+        height: 58px;
+        border-radius: 14px;
+      }
+
+      .result {
+        font-size: 2rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="calculator">
+    <header>
+      <h1>Калькулятор</h1>
+      <p class="hint">Пернетақта да жұмыс істейді</p>
+    </header>
+
+    <section class="screen" aria-live="polite">
+      <div class="expression" id="expression"></div>
+      <div class="result" id="result">0</div>
+    </section>
+
+    <div class="keys">
+      <button type="button" class="clear" data-action="clear">C</button>
+      <button type="button" data-action="backspace" aria-label="Соңғы таңбаны өшіру">←</button>
+      <button type="button" data-action="percent">%</button>
+      <button type="button" class="op" data-op="÷" aria-label="Бөлу">÷</button>
+
+      <button type="button" data-digit="7">7</button>
+      <button type="button" data-digit="8">8</button>
+      <button type="button" data-digit="9">9</button>
+      <button type="button" class="op" data-op="×" aria-label="Көбейту">×</button>
+
+      <button type="button" data-digit="4">4</button>
+      <button type="button" data-digit="5">5</button>
+      <button type="button" data-digit="6">6</button>
+      <button type="button" class="op" data-op="−" aria-label="Алу">−</button>
+
+      <button type="button" data-digit="1">1</button>
+      <button type="button" data-digit="2">2</button>
+      <button type="button" data-digit="3">3</button>
+      <button type="button" class="op" data-op="+" aria-label="Қосу">+</button>
+
+      <button type="button" data-digit="0">0</button>
+      <button type="button" data-action="decimal">,</button>
+      <button type="button" class="equals" data-action="equals">=</button>
+    </div>
+  </main>
+
+  <script>
+    const expressionEl = document.getElementById("expression");
+    const resultEl = document.getElementById("result");
+
+    const state = {
+      display: "0",
+      stored: null,
+      operator: null,
+      waiting: false,
+      error: false,
+    };
+
+    const ops = {
+      "+": (a, b) => a + b,
+      "−": (a, b) => a - b,
+      "×": (a, b) => a * b,
+      "÷": (a, b) => a / b,
+    };
+
+    function formatNumber(value) {
+      if (!Number.isFinite(value)) return "Қате";
+      const text = String(value);
+      if (text.includes("e") || text.includes("E")) {
+        return value.toPrecision(8).replace(/\.?0+e/, "e").replace(/\.?0+$/, "");
+      }
+      const rounded = Math.round(value * 1e10) / 1e10;
+      return String(rounded).replace(".", ",");
+    }
+
+    function currentValue() {
+      return Number(state.display.replace(",", "."));
+    }
+
+    function render() {
+      resultEl.textContent = state.display;
+      resultEl.classList.toggle("error", state.error);
+      if (state.operator && state.stored !== null) {
+        expressionEl.textContent = formatNumber(state.stored) + " " + state.operator;
+      } else {
+        expressionEl.textContent = "";
+      }
+    }
+
+    function clearAll() {
+      state.display = "0";
+      state.stored = null;
+      state.operator = null;
+      state.waiting = false;
+      state.error = false;
+      render();
+    }
+
+    function inputDigit(digit) {
+      if (state.error) clearAll();
+      if (state.waiting) {
+        state.display = digit;
+        state.waiting = false;
+      } else if (state.display === "0") {
+        state.display = digit;
+      } else if (state.display.replace("-", "").replace(",", "").length < 14) {
+        state.display += digit;
+      }
+      render();
+    }
+
+    function inputDecimal() {
+      if (state.error) clearAll();
+      if (state.waiting) {
+        state.display = "0,";
+        state.waiting = false;
+      } else if (!state.display.includes(",")) {
+        state.display += ",";
+      }
+      render();
+    }
+
+    function backspace() {
+      if (state.error || state.waiting) return;
+      if (state.display.length <= 1 || (state.display.length === 2 && state.display.startsWith("-"))) {
+        state.display = "0";
+      } else {
+        state.display = state.display.slice(0, -1);
+      }
+      render();
+    }
+
+    function percent() {
+      if (state.error) return;
+      const value = currentValue() / 100;
+      state.display = formatNumber(value);
+      state.waiting = false;
+      render();
+    }
+
+    function setOperator(operator) {
+      if (state.error) return;
+      const value = currentValue();
+      if (state.operator && !state.waiting && state.stored !== null) {
+        const next = ops[state.operator](state.stored, value);
+        if (!Number.isFinite(next)) {
+          showError();
+          return;
+        }
+        state.stored = next;
+        state.display = formatNumber(next);
+      } else {
+        state.stored = value;
+      }
+      state.operator = operator;
+      state.waiting = true;
+      render();
+    }
+
+    function equals() {
+      if (state.error || state.operator === null || state.stored === null) return;
+      const value = currentValue();
+      if (state.operator === "÷" && value === 0) {
+        showError();
+        return;
+      }
+      const next = ops[state.operator](state.stored, value);
+      expressionEl.textContent =
+        formatNumber(state.stored) + " " + state.operator + " " + state.display + " =";
+      state.display = formatNumber(next);
+      state.stored = null;
+      state.operator = null;
+      state.waiting = true;
+      resultEl.textContent = state.display;
+      resultEl.classList.remove("error");
+    }
+
+    function showError() {
+      state.display = "0-ге бөлуге болмайды";
+      state.stored = null;
+      state.operator = null;
+      state.waiting = false;
+      state.error = true;
+      expressionEl.textContent = "";
+      resultEl.textContent = state.display;
+      resultEl.classList.add("error");
+    }
+
+    document.querySelector(".keys").addEventListener("click", (event) => {
+      const button = event.target.closest("button");
+      if (!button) return;
+      if (button.dataset.digit) inputDigit(button.dataset.digit);
+      else if (button.dataset.op) setOperator(button.dataset.op);
+      else if (button.dataset.action === "clear") clearAll();
+      else if (button.dataset.action === "decimal") inputDecimal();
+      else if (button.dataset.action === "backspace") backspace();
+      else if (button.dataset.action === "percent") percent();
+      else if (button.dataset.action === "equals") equals();
+    });
+
+    document.addEventListener("keydown", (event) => {
+      const key = event.key;
+      if (/^[0-9]$/.test(key)) {
+        inputDigit(key);
+      } else if (key === "," || key === ".") {
+        inputDecimal();
+      } else if (key === "+") {
+        setOperator("+");
+      } else if (key === "-") {
+        setOperator("−");
+      } else if (key === "*" || key === "x" || key === "X") {
+        setOperator("×");
+      } else if (key === "/") {
+        event.preventDefault();
+        setOperator("÷");
+      } else if (key === "Enter" || key === "=") {
+        event.preventDefault();
+        equals();
+      } else if (key === "Escape") {
+        clearAll();
+      } else if (key === "Backspace") {
+        backspace();
+      } else if (key === "%") {
+        percent();
+      }
+    });
+
+    render();
+  </script>
+</body>
+</html>
